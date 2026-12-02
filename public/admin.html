@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#292630">
+  <title>Manajemen Produk — Mipi Vlorist</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="admin-page">
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <a class="admin-brand" href="/"><span class="admin-brand-mark">m</span><span>Mipi <i>Vlorist</i></span></a>
+      <p class="admin-nav-caption">WORKSPACE</p>
+      <nav class="admin-nav" aria-label="Navigasi admin">
+        <a href="/admin.html" class="admin-nav-link active"><span>▦</span> Katalog produk</a>
+        <a href="/dashboard.html" class="admin-nav-link"><span>⌖</span> Dashboard geospasial</a>
+        <a href="/" class="admin-nav-link"><span>↗</span> Lihat website toko</a>
+      </nav>
+      <div class="admin-sidebar-note"><span class="admin-live-dot"></span><div><b>Admin workspace</b><small>Kelola koleksi Mipi Vlorist</small></div></div>
+      <div class="admin-sidebar-footer">MIPI VLORIST <span>·</span> ADMIN</div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div class="admin-breadcrumb">Workspace <span>/</span> <b>Katalog produk</b></div>
+        <a class="admin-store-link" href="/">Buka website toko <span>↗</span></a>
+      </header>
+
+      <section class="admin-intro">
+        <div>
+          <p class="admin-overline">PRODUCT STUDIO <span>•</span> MIPI VLORIST</p>
+          <h1>Atur koleksi <em>buketmu.</em></h1>
+          <p class="admin-intro-copy">Tambah produk baru, perbarui harga dan detail, atau rapikan katalog yang tampil di toko.</p>
+        </div>
+        <button id="new-product-shortcut" class="admin-button admin-button-dark" type="button"><span>＋</span> Produk baru</button>
+      </section>
+
+      <section class="admin-metrics" aria-label="Ringkasan katalog">
+        <article class="admin-metric"><span class="metric-symbol">▤</span><div><small>Total produk aktif</small><strong id="metric-total">—</strong></div></article>
+        <article class="admin-metric"><span class="metric-symbol metric-artificial">✿</span><div><small>Bunga artificial</small><strong id="metric-artificial">—</strong></div></article>
+        <article class="admin-metric"><span class="metric-symbol metric-fresh">❀</span><div><small>Fresh flower</small><strong id="metric-fresh">—</strong></div></article>
+        <article class="admin-metric"><span class="metric-symbol metric-chenille">✽</span><div><small>Kawat bulu</small><strong id="metric-chenille">—</strong></div></article>
+      </section>
+
+      <div class="admin-workspace">
+        <section class="admin-catalog-panel">
+          <div class="admin-panel-heading">
+            <div><p class="admin-overline">INVENTARIS</p><h2>Produk di katalog</h2></div>
+            <label class="admin-search"><span>⌕</span><input id="product-search" type="search" placeholder="Cari nama produk…" aria-label="Cari nama produk"></label>
+          </div>
+          <div id="admin-feedback" class="admin-feedback" role="status" aria-live="polite"></div>
+          <div class="admin-table-scroll">
+            <table class="admin-product-table">
+              <thead><tr><th>Nama produk</th><th>Jenis bunga</th><th>Kategori</th><th>Harga</th><th>Aksi</th></tr></thead>
+              <tbody id="admin-product-rows"><tr><td colspan="5" class="admin-empty">Memuat katalog…</td></tr></tbody>
+            </table>
+          </div>
+          <p class="admin-table-note">Produk yang dihapus tidak menghapus riwayat pesanan pelanggan.</p>
+        </section>
+
+        <aside class="admin-editor-panel" id="product-editor">
+          <div class="admin-editor-heading"><span class="editor-icon">✿</span><div><p class="admin-overline" id="editor-mode">PRODUK BARU</p><h2 id="editor-title">Tambah produk</h2></div></div>
+          <p class="admin-editor-copy">Lengkapi detail di bawah. Perubahan akan langsung tersedia di katalog toko setelah disimpan.</p>
+          <form id="product-form" class="admin-product-form">
+            <label>Nama produk
+              <input name="nama_produk" maxlength="100" required placeholder="Contoh: Buket Mawar Artificial">
+            </label>
+            <div class="admin-form-row">
+              <label>Jenis bunga
+                <select name="jenis_bunga" required><option>Kawat Bulu</option><option>Bunga Artificial</option><option>Fresh Flower</option></select>
+              </label>
+              <label>Kategori
+                <input name="kategori" maxlength="50" placeholder="Wisuda, Anniversary…">
+              </label>
+            </div>
+            <label>Harga jual (Rp)
+              <div class="admin-price-input"><span>Rp</span><input name="harga" type="number" min="1" max="1000000000" step="500" required placeholder="85000"></div>
+            </label>
+            <label>Deskripsi produk
+              <textarea name="deskripsi" rows="4" maxlength="5000" placeholder="Ceritakan detail bunga, ukuran, atau ketersediaan…"></textarea>
+            </label>
+            <label>URL foto produk
+              <input name="foto_url" maxlength="500" placeholder="https://… atau /images/nama-foto.jpg">
+            </label>
+            <label>Kredit / sumber foto
+              <input name="foto_kredit" maxlength="180" placeholder="Nama fotografer atau sumber gambar">
+            </label>
+            <div class="admin-editor-actions">
+              <button id="cancel-edit" class="admin-button admin-button-outline hidden" type="button">Batal edit</button>
+              <button id="save-product" class="admin-button admin-button-primary" type="submit">Simpan produk <span>↗</span></button>
+            </div>
+          </form>
+          <div class="admin-editor-tip"><b>Catatan untuk fresh flower</b><p>Sertakan info ketersediaan harian atau pengganti bunga pada deskripsi agar pelanggan mendapat ekspektasi yang jelas.</p></div>
+        </aside>
+      </div>
+      <footer class="admin-footer">Mipi Vlorist <span>·</span> Product Studio</footer>
+    </main>
+  </div>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8eef0">
+  <title>Dashboard Geospasial — Mipi Vlorist</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-cream text-ink dashboard-body">
+  <header class="site-header">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 lg:px-8">
+      <a class="brand" href="/"><span class="brand-mark">m</span><span>Mipi <i>Vlorist</i></span></a>
+      <div class="flex items-center gap-5 text-sm font-semibold"><span class="dashboard-label">PANEL BISNIS</span><a class="nav-link" href="/admin.html">Kelola produk</a><a class="nav-link" href="/">← Katalog</a></div>
+    </nav>
+  </header>
+  <main class="mx-auto max-w-7xl px-5 py-9 lg:px-8">
+    <div class="dashboard-heading">
+      <div><p class="eyebrow">Geospatial digital database</p><h1 class="dashboard-title mt-2">Ruang kendali <em>Mipi.</em></h1><p class="mt-2 text-muted">Pantau pelanggan, peluang kampus, dan jangkauan pengirimanmu.</p></div>
+      <button id="refresh-dashboard" class="button button-light">↻ Perbarui data</button>
+    </div>
+    <section class="stats-grid mt-8">
+      <article class="stat-card"><span class="stat-icon rose">♡</span><div><p>Total pesanan</p><strong id="stat-orders">—</strong><small>semua waktu</small></div></article>
+      <article class="stat-card"><span class="stat-icon sage">⌖</span><div><p>Wilayah teratas</p><strong id="stat-region">—</strong><small>berdasarkan pesanan</small></div></article>
+      <article class="stat-card"><span class="stat-icon lavender">✦</span><div><p>Momen favorit</p><strong id="stat-purpose">—</strong><small>keperluan terbanyak</small></div></article>
+      <article class="stat-card"><span class="stat-icon cream-icon">◎</span><div><p>Titik kampus</p><strong id="stat-campus">—</strong><small>peluang promosi wisuda</small></div></article>
+    </section>
+
+    <section class="dashboard-panel mt-7">
+      <div class="panel-heading">
+        <div><p class="eyebrow">Peta persebaran</p><h2 class="panel-title">Pelanggan & peluang pasar</h2></div>
+        <div class="map-filters">
+          <label>Wilayah<select id="filter-region" class="filter-select"><option value="">Semua wilayah</option><option>Sekitar Kampus</option><option>Area Kos</option><option>Pusat Kota</option><option>Lainnya</option></select></label>
+          <label>Keperluan<select id="filter-purpose" class="filter-select"><option value="">Semua keperluan</option><option>Wisuda</option><option>Ulang Tahun</option><option>Anniversary</option><option>Hadiah Lainnya</option></select></label>
+          <label>Status<select id="filter-status" class="filter-select"><option value="">Semua status</option><option>Pre-Order</option><option>Diproses</option><option>Siap Kirim</option><option>Selesai</option></select></label>
+        </div>
+      </div>
+      <div class="map-layout">
+        <div id="dashboard-map" class="dashboard-map" aria-label="Peta analisis geospasial"></div>
+        <aside class="map-sidebar">
+          <h3>Lapisan peta</h3>
+          <label class="layer-toggle"><input type="checkbox" data-layer="production" checked><span class="legend-icon legend-home">⌂</span><span>Rumah produksi & zona</span></label>
+          <label class="layer-toggle"><input type="checkbox" data-layer="orders" checked><span class="legend-icon legend-customer">●</span><span>Pelanggan & pesanan</span></label>
+          <label class="layer-toggle"><input type="checkbox" data-layer="campuses" checked><span class="legend-icon legend-campus">◆</span><span>Kampus & wisuda</span></label>
+          <label class="layer-toggle"><input type="checkbox" data-layer="competitors" checked><span class="legend-icon legend-competitor">✿</span><span>Kompetitor / florist</span></label>
+          <div class="map-legend-note"><span class="zone-dot zone-green"></span> 3 km <span class="zone-dot zone-yellow"></span> 7 km <span class="zone-dot zone-red"></span> 10 km</div>
+          <div class="map-tip"><b>Tambah titik peta</b><p>Pilih tipe data lalu klik lokasi baru pada peta.</p></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="grid gap-6 mt-7 lg:grid-cols-3">
+      <article class="dashboard-panel chart-panel"><div class="panel-heading compact"><div><p class="eyebrow">Analisis pelanggan</p><h2 class="panel-title">Pesanan per wilayah</h2></div></div><div class="chart-wrap"><canvas id="region-chart" aria-label="Grafik pesanan per wilayah"></canvas></div></article>
+      <article class="dashboard-panel chart-panel"><div class="panel-heading compact"><div><p class="eyebrow">Momen spesial</p><h2 class="panel-title">Keperluan pesanan</h2></div></div><div class="chart-wrap"><canvas id="purpose-chart" aria-label="Grafik keperluan pesanan"></canvas></div></article>
+      <article class="dashboard-panel recommendations"><div class="panel-heading compact"><div><p class="eyebrow">Rekomendasi area</p><h2 class="panel-title">Peluang promosi</h2></div></div><div id="recommendation-list" class="recommendation-list"><p class="text-muted">Memuat titik strategis…</p></div></article>
+    </section>
+
+    <section class="dashboard-panel mt-7">
+      <div class="panel-heading"><div><p class="eyebrow">Operasional</p><h2 class="panel-title">Manajemen pesanan</h2></div><span id="table-count" class="table-count">0 pesanan</span></div>
+      <div class="table-scroll"><table class="orders-table"><thead><tr><th>Pelanggan</th><th>Produk</th><th>Wilayah / momen</th><th>Jarak & ongkir</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="orders-table-body"><tr><td colspan="7" class="table-empty">Memuat data pesanan…</td></tr></tbody></table></div>
+    </section>
+
+    <section class="grid gap-6 mt-7 lg:grid-cols-[.8fr_1.2fr]">
+      <article class="dashboard-panel add-point-panel">
+        <div class="panel-heading compact"><div><p class="eyebrow">Pemetaan lokasi</p><h2 class="panel-title">Tambah titik baru</h2></div></div>
+        <p class="text-sm text-muted">Klik peta untuk memilih koordinat, lalu lengkapi detail titik.</p>
+        <form id="point-form" class="mt-5 grid gap-4 sm:grid-cols-2">
+          <label class="field-label">Jenis titik<select id="point-type" class="form-control"><option value="competitor">Kompetitor / florist</option><option value="campus">Kampus / wisuda</option></select></label>
+          <label class="field-label">Nama titik<input id="point-name" class="form-control" maxlength="100" required placeholder="Nama lokasi"></label>
+          <div id="competitor-fields" class="contents"><label class="field-label">Jenis usaha<input id="point-business" class="form-control" maxlength="100" placeholder="Florist, toko bunga…"></label><label class="field-label">Alamat<input id="point-address" class="form-control" maxlength="255" placeholder="Alamat / patokan"></label></div>
+          <div id="campus-fields" class="contents hidden"><label class="field-label">Tanggal wisuda<input id="point-date" type="date" class="form-control"></label><label class="field-label">Keterangan promosi<input id="point-promo" class="form-control" maxlength="255" placeholder="Jadwal / rekomendasi"></label></div>
+          <div class="field-label sm:col-span-2">Koordinat terpilih <span id="selected-coordinate" class="coordinate-text">Belum dipilih — klik peta</span></div>
+          <input id="point-lat" type="hidden"><input id="point-lng" type="hidden">
+          <div id="point-feedback" class="feedback sm:col-span-2" role="status" aria-live="polite"></div>
+          <button class="button button-primary sm:col-span-2" type="submit">Simpan titik peta <span>↗</span></button>
+        </form>
+      </article>
+      <article class="dashboard-panel zone-analysis">
+        <div class="panel-heading compact"><div><p class="eyebrow">Jangkauan pengiriman</p><h2 class="panel-title">Ringkasan zona layanan</h2></div></div>
+        <div id="zone-summary" class="zone-summary"><p class="text-muted">Memuat analisis jarak…</p></div>
+        <div class="zone-footnote">Jarak dihitung dari Rumah Produksi Mipi Vlorist ke titik pengiriman pelanggan.</div>
+      </article>
+    </section>
+
+    <section class="dashboard-panel mt-7">
+      <div class="panel-heading"><div><p class="eyebrow">Data pasar</p><h2 class="panel-title">Kelola titik kompetitor</h2></div><span id="competitor-count" class="table-count">0 titik</span></div>
+      <p class="mb-4 text-sm text-muted">Ubah nama, jenis usaha, atau alamat, kemudian simpan. Koordinat dapat diperbarui dengan menghapus titik dan menambahkannya kembali dari peta.</p>
+      <div class="table-scroll"><table class="orders-table competitor-table"><thead><tr><th>Nama kompetitor</th><th>Jenis usaha</th><th>Alamat</th><th>Koordinat</th><th>Aksi</th></tr></thead><tbody id="competitor-table-body"><tr><td colspan="5" class="table-empty">Memuat kompetitor…</td></tr></tbody></table></div>
+    </section>
+  </main>
+  <footer class="site-footer mt-12"><div class="mx-auto flex max-w-7xl flex-col justify-between gap-3 px-5 py-7 sm:flex-row lg:px-8"><a class="brand" href="/"><span class="brand-mark">m</span><span>Mipi <i>Vlorist</i></span></a><p>Ruang kendali bisnis · Pangkalpinang</p></div></footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

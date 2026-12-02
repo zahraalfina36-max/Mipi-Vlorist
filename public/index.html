@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8eef0">
+  <title>Mipi Vlorist — Kawat Bulu, Bunga Artificial &amp; Fresh Flower</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-cream text-ink">
+  <header class="site-header">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 lg:px-8">
+      <a class="brand" href="/"> <span class="brand-mark">m</span><span>Mipi <i>Vlorist</i></span></a>
+      <div class="flex items-center gap-5 text-sm font-semibold">
+        <a class="nav-link hidden sm:inline" href="#koleksi">Koleksi</a>
+        <a class="nav-link hidden sm:inline" href="#pesan">Cara pesan</a>
+        <a class="button button-light px-5 py-3" href="/admin.html">Admin</a>
+        <a class="button button-dark px-5 py-3" href="/dashboard.html">Dashboard</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero-wrap">
+      <div class="hero-flower flower-one">✿</div><div class="hero-flower flower-two">❀</div>
+      <div class="mx-auto grid max-w-7xl items-center gap-10 px-5 py-14 md:py-20 lg:grid-cols-[1.05fr_.95fr] lg:px-8">
+        <div class="relative z-10">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> Handmade with love · Pangkalpinang</p>
+          <h1 class="hero-title mt-5">Buket Kawat Bulu,<br><em>Artificial &amp; Fresh Flower.</em></h1>
+          <p class="mt-6 max-w-lg text-lg leading-8 text-muted">Pilih buket kawat bulu yang playful, bunga artificial yang tahan lama, atau fresh flower yang segar—semuanya dirangkai khusus untuk hadiah dan momen istimewamu.</p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a class="button button-primary" href="#koleksi">Temukan buketmu <span aria-hidden="true">↗</span></a>
+            <a class="button button-light" href="#pesan">Pesan custom</a>
+          </div>
+          <div class="mt-10 flex items-center gap-4 text-sm text-muted">
+            <span class="avatar-stack"><b>A</b><b>M</b><b>N</b></span>
+            <span>Dibuat satu per satu, khusus untukmu.</span>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="Ilustrasi buket bunga warna pastel">
+          <div class="hero-art-orbit"></div>
+          <div class="hero-bouquet"><span>✿</span><span>❀</span><span>✿</span><span>❀</span><span>✿</span><div class="bouquet-stems"></div></div>
+          <div class="art-tag art-tag-top"><span>♡</span> dibuat dengan cinta</div>
+          <div class="art-tag art-tag-bottom">Bunga yang tak pernah layu <span>✦</span></div>
+        </div>
+      </div>
+      <div class="hero-bottom">
+        <span>RANGKAIAN PERSONAL</span><span>✳</span><span>KAWAT BULU · ARTIFICIAL · FRESH FLOWER</span><span>✳</span><span>HADIAH PENUH MAKNA</span>
+      </div>
+    </section>
+
+    <section id="koleksi" class="section-shell mx-auto max-w-7xl px-5 py-20 lg:px-8">
+      <div class="section-heading">
+        <div><p class="eyebrow">Koleksi pilihan</p><h2 class="section-title mt-3">Temukan yang <em>paling kamu.</em></h2></div>
+        <p class="max-w-sm text-muted">Pilih dari tiga jenis rangkaian, lalu sesuaikan dengan warna dan ceritamu.</p>
+      </div>
+      <div id="product-filters" class="product-filters mt-7" aria-label="Filter jenis bunga">
+        <button class="product-filter is-active" type="button" data-flower-type="all" data-filter-label="Semua" aria-pressed="true">Semua (14)</button>
+        <button class="product-filter" type="button" data-flower-type="Kawat Bulu" data-filter-label="Kawat Bulu" aria-pressed="false">Kawat Bulu (6)</button>
+        <button class="product-filter" type="button" data-flower-type="Bunga Artificial" data-filter-label="Bunga Artificial" aria-pressed="false">Bunga Artificial (4)</button>
+        <button class="product-filter" type="button" data-flower-type="Fresh Flower" data-filter-label="Fresh Flower" aria-pressed="false">Fresh Flower (4)</button>
+      </div>
+      <div id="product-grid" class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="empty-card">Mengambil koleksi buket…</div>
+      </div>
+    </section>
+
+    <section id="pesan" class="order-section py-20">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="section-heading">
+          <div><p class="eyebrow">Pre-order & custom</p><h2 class="section-title mt-3">Ceritakan buket <em>impianmu.</em></h2></div>
+          <p class="max-w-sm text-muted">Pilih produk, tentukan lokasi pengiriman, dan kami hitungkan ongkirnya otomatis.</p>
+        </div>
+        <form id="order-form" class="mt-10 grid gap-6 lg:grid-cols-[1fr_.82fr]">
+          <div class="form-card">
+            <div class="form-step"><span>01</span><div><h3>Detail pesanan</h3><p>Untuk siapa buket istimewa ini?</p></div></div>
+            <div class="mt-6 grid gap-5 sm:grid-cols-2">
+              <label class="field-label sm:col-span-2">Pilih buket
+                <select id="produk_id" name="produk_id" class="form-control" required><option value="">Pilih produk</option></select>
+              </label>
+              <label class="field-label">Nama pemesan
+                <input name="nama_pelanggan" class="form-control" maxlength="100" placeholder="Nama lengkap" required>
+              </label>
+              <label class="field-label">Nomor WhatsApp
+                <input name="nomor_wa" class="form-control" maxlength="20" inputmode="tel" placeholder="08xx xxxx xxxx" required>
+              </label>
+              <label class="field-label">Jumlah
+                <input id="jumlah" name="jumlah" type="number" min="1" max="100" value="1" class="form-control" required>
+              </label>
+              <label class="field-label">Keperluan
+                <select name="keperluan" class="form-control" required>
+                  <option value="">Pilih momen</option><option>Wisuda</option><option>Ulang Tahun</option><option>Anniversary</option><option>Hadiah Lainnya</option>
+                </select>
+              </label>
+              <label class="field-label">Wilayah
+                <select name="wilayah" class="form-control" required>
+                  <option value="">Pilih area</option><option>Sekitar Kampus</option><option>Area Kos</option><option>Pusat Kota</option><option>Lainnya</option>
+                </select>
+              </label>
+              <label class="field-label">Metode pembayaran
+                <select name="metode_pembayaran" class="form-control">
+                  <option value="Transfer Bank">Transfer Bank</option><option value="QRIS">QRIS</option><option value="Tunai">Tunai</option>
+                </select>
+              </label>
+              <label class="field-label">Warna bunga
+                <input name="warna_bunga" class="form-control" maxlength="80" placeholder="Rose, sage, lavender…">
+              </label>
+              <label class="field-label">Warna kertas wrap
+                <input name="warna_wrap" class="form-control" maxlength="80" placeholder="Cream, kraft, putih…">
+              </label>
+              <label class="field-label">Tambahan boneka / aksesori
+                <select name="tambahan_aksesori" class="form-control"><option value="">Tanpa tambahan</option><option>Boneka kecil</option><option>Boneka ukuran sedang</option><option>Aksesori pilihan</option></select>
+              </label>
+              <label class="field-label">Tulisan kartu ucapan
+                <input name="ucapan_kartu" class="form-control" maxlength="180" placeholder="Tulis pesan singkat (opsional)">
+              </label>
+              <label class="field-label sm:col-span-2">Catatan custom lainnya
+                <textarea name="catatan_custom" class="form-control" rows="3" placeholder="Warna bunga, wrapping, ucapan kartu, boneka/aksesori…"></textarea>
+              </label>
+            </div>
+
+            <div class="form-step mt-10"><span>02</span><div><h3>Lokasi pengiriman</h3><p>Pilih titik di peta untuk cek jarak dan ongkir.</p></div></div>
+            <div class="mt-6 grid gap-4 sm:grid-cols-[1fr_auto]">
+              <label class="field-label">Preset lokasi kampus
+                <select id="campus-preset" class="form-control"><option value="">Pilih kampus (opsional)</option></select>
+              </label>
+              <label class="field-label sm:mt-6"><span class="sr-only">Pilih lokasi kampus</span>
+                <button id="use-campus" type="button" class="button button-light w-full">Pakai titik kampus</button>
+              </label>
+            </div>
+            <div id="order-map" class="order-map mt-4" aria-label="Peta pilih lokasi pengiriman"></div>
+            <p class="map-hint mt-2">Klik peta untuk menandai lokasi tujuan. Peta menggunakan OpenStreetMap.</p>
+            <div class="mt-5 grid gap-5 sm:grid-cols-2">
+              <label class="field-label">Alamat / patokan
+                <input name="alamat_pengiriman" class="form-control" maxlength="255" placeholder="Nama jalan, gedung, atau patokan">
+              </label>
+              <div class="field-label">Perkiraan ongkir
+                <div class="delivery-box"><span id="delivery-label">Pilih titik di peta</span><strong id="delivery-fee">Rp0</strong><small id="delivery-distance">Jarak belum dihitung</small></div>
+              </div>
+            </div>
+            <input id="latitude" name="latitude" type="hidden" required>
+            <input id="longitude" name="longitude" type="hidden" required>
+            <div id="order-feedback" class="feedback mt-4" role="status" aria-live="polite"></div>
+            <button id="submit-order" class="button button-primary mt-6 w-full" type="submit">Simpan & lanjut ke WhatsApp <span>↗</span></button>
+            <p class="mt-3 text-center text-xs text-muted">Pesanan tersimpan setelah formulir berhasil dikirim. Konfirmasi dilanjutkan melalui WhatsApp.</p>
+          </div>
+
+          <aside class="summary-column">
+            <div class="summary-card">
+              <div class="summary-top"><span>✿</span><p>Ringkasan biaya</p></div>
+              <div class="summary-line"><span>Harga produk</span><strong id="summary-product">Pilih produk</strong></div>
+              <div class="summary-line"><span>Jumlah</span><strong id="summary-quantity">1 item</strong></div>
+              <div class="summary-line"><span>Ongkos kirim</span><strong id="summary-shipping">Rp0</strong></div>
+              <div class="summary-total"><span>Total estimasi</span><strong id="summary-total">Rp0</strong></div>
+              <p class="summary-caption">Total final dihitung kembali oleh server berdasarkan lokasi produksi.</p>
+            </div>
+            <div class="note-card mt-5"><span class="note-icon">♡</span><div><h3>Dirangkai khusus untukmu</h3><p>Pesanan custom dikerjakan setelah detail dan desain disepakati melalui WhatsApp.</p></div></div>
+            <div class="delivery-card mt-5"><p class="eyebrow">Zona pengiriman</p><div class="zone-row"><i class="zone-dot zone-green"></i><span>0–3 km</span><b>Rp5.000</b></div><div class="zone-row"><i class="zone-dot zone-yellow"></i><span>3–7 km</span><b>Rp10.000</b></div><div class="zone-row"><i class="zone-dot zone-orange"></i><span>7–10 km</span><b>Rp15.000</b></div><div class="zone-row"><i class="zone-dot zone-red"></i><span>&gt;10 km</span><b>Rp25.000</b></div></div>
+          </aside>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="mx-auto flex max-w-7xl flex-col justify-between gap-3 px-5 py-7 sm:flex-row lg:px-8"><a class="brand" href="/"><span class="brand-mark">m</span><span>Mipi <i>Vlorist</i></span></a><p>Dirangkai dengan hangat di Pangkalpinang, untuk cerita yang tak terlupakan. © <span id="year"></span></p></div></footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/js/order.js"></script>
+</body>
+</html>
