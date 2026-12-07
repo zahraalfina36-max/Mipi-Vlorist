@@ -21,6 +21,11 @@ function typeClass(type) {
   return 'chenille';
 }
 
+function updateImagePreview(imageUrl) {
+  const preview = document.getElementById('product-image-preview');
+  preview.src = imageUrl.trim() || '/images/bouquet-fallback.svg';
+}
+
 function renderMetrics() {
   document.getElementById('metric-total').textContent = products.length.toLocaleString('id-ID');
   document.getElementById('metric-artificial').textContent = products.filter((product) => product.jenis_bunga === 'Bunga Artificial').length.toLocaleString('id-ID');
@@ -46,9 +51,10 @@ function renderProducts() {
   body.innerHTML = visibleProducts.map((product) => {
     const type = typeClass(product.jenis_bunga);
     const symbol = product.jenis_bunga === 'Fresh Flower' ? '❀' : product.jenis_bunga === 'Bunga Artificial' ? '✿' : '✽';
+    const imageUrl = product.gambar_url || product.foto_url || '/images/bouquet-fallback.svg';
     return `
       <tr>
-        <td><div class="admin-product-name"><span class="admin-product-swatch swatch-${type}">${symbol}</span><div><b title="${escapeHtml(product.nama_produk)}">${escapeHtml(product.nama_produk)}</b><small>${escapeHtml(product.deskripsi || 'Tanpa deskripsi')}</small></div></div></td>
+        <td><div class="admin-product-name"><img class="admin-product-photo" src="${escapeHtml(imageUrl)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/images/bouquet-fallback.svg'"><div><b title="${escapeHtml(product.nama_produk)}">${escapeHtml(product.nama_produk)}</b><small>${escapeHtml(product.deskripsi || 'Tanpa deskripsi')}</small></div></div></td>
         <td><span class="admin-type-pill pill-${type}">${escapeHtml(product.jenis_bunga || 'Kawat Bulu')}</span></td>
         <td>${escapeHtml(product.kategori || '—')}</td>
         <td class="admin-price">${PRICE_FORMAT.format(product.harga)}</td>
@@ -70,6 +76,7 @@ function resetForm() {
   const form = document.getElementById('product-form');
   form.reset();
   delete form.dataset.productId;
+  updateImagePreview('');
   document.getElementById('editor-mode').textContent = 'PRODUK BARU';
   document.getElementById('editor-title').textContent = 'Tambah produk';
   document.getElementById('save-product').innerHTML = 'Simpan produk <span>↗</span>';
@@ -89,8 +96,9 @@ function startEditing(productId) {
   form.elements.namedItem('kategori').value = product.kategori || '';
   form.elements.namedItem('harga').value = Number(product.harga);
   form.elements.namedItem('deskripsi').value = product.deskripsi || '';
-  form.elements.namedItem('foto_url').value = product.foto_url || '';
+  form.elements.namedItem('gambar_url').value = product.gambar_url || product.foto_url || '';
   form.elements.namedItem('foto_kredit').value = product.foto_kredit || '';
+  updateImagePreview(form.elements.namedItem('gambar_url').value);
   document.getElementById('editor-mode').textContent = 'EDIT PRODUK';
   document.getElementById('editor-title').textContent = 'Perbarui produk';
   document.getElementById('save-product').innerHTML = 'Simpan perubahan <span>↗</span>';
@@ -159,9 +167,13 @@ document.getElementById('admin-product-rows').addEventListener('click', async (e
 });
 
 document.getElementById('product-search').addEventListener('input', renderProducts);
+document.getElementById('product-image-url').addEventListener('input', (event) => {
+  updateImagePreview(event.currentTarget.value);
+});
 document.getElementById('cancel-edit').addEventListener('click', resetForm);
 document.getElementById('new-product-shortcut').addEventListener('click', () => {
   resetForm();
+  updateImagePreview('');
   document.getElementById('product-editor').scrollIntoView({ behavior: 'smooth', block: 'start' });
   document.getElementById('product-form').elements.namedItem('nama_produk').focus();
 });

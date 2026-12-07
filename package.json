@@ -6,12 +6,13 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "check": "node --check server.js && node --check config/db.js && node --check routes/pesananRoutes.js && node --check routes/produkRoutes.js && node --check routes/lokasiRoutes.js && node --check public/js/order.js && node --check public/js/dashboard.js && node --check public/js/admin.js"
+    "check": "node --check server.js && node --check config/db.js && node --check middleware/auth.js && node --check routes/authRoutes.js && node --check routes/pesananRoutes.js && node --check routes/produkRoutes.js && node --check routes/lokasiRoutes.js && node --check public/js/auth.js && node --check public/js/login.js && node --check public/js/order.js && node --check public/js/dashboard.js && node --check public/js/admin.js && node --check public/js/payment-review.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
+    "multer": "^2.5.0",
     "mysql2": "^3.12.0"
   }
 }

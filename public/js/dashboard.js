@@ -206,19 +206,26 @@ function renderOrderTable(orders) {
   const body = document.getElementById('orders-table-body');
   document.getElementById('table-count').textContent = `${orders.length} pesanan`;
   if (!orders.length) {
-    body.innerHTML = '<tr><td colspan="7" class="table-empty">Tidak ada pesanan untuk filter ini.</td></tr>';
+    body.innerHTML = '<tr><td colspan="9" class="table-empty">Tidak ada pesanan untuk filter ini.</td></tr>';
     return;
   }
-  body.innerHTML = orders.map((order) => `
+  body.innerHTML = orders.map((order) => {
+    const paymentStatus = order.status_pembayaran || 'Menunggu Verifikasi';
+    const paymentClass = paymentStatus === 'Lunas / Terverifikasi' ? 'paid'
+      : paymentStatus === 'Ditolak' ? 'rejected' : 'pending';
+    return `
     <tr>
       <td><strong>${escapeHtml(order.nama_pelanggan)}</strong><small>${escapeHtml(order.kode_pelanggan || 'Tanpa kode')} · ${escapeHtml(order.nomor_wa || '—')}</small></td>
       <td><strong>${escapeHtml(order.nama_produk || 'Produk dihapus')}</strong><small>${Number(order.jumlah)} item</small></td>
       <td>${escapeHtml(order.wilayah)}<small>${escapeHtml(order.keperluan)}</small></td>
       <td>${Number(order.jarak_km || 0).toFixed(2)} km<small>${CURRENCY.format(order.ongkir || 0)} · ${escapeHtml(order.zona_pengiriman || '—')}</small></td>
       <td><strong>${CURRENCY.format(order.total_harga || 0)}</strong></td>
+      <td><div class="payment-proof-cell">${order.bukti_pembayaran ? `<img src="${escapeHtml(order.bukti_pembayaran)}" alt="Bukti pembayaran ${escapeHtml(order.kode_pelanggan || '')}" loading="lazy">` : '<span class="payment-proof-empty">Tidak ada lampiran</span>'}<button class="payment-review-link" type="button" data-review-payment="${Number(order.pesanan_id)}">Lihat Bukti</button></div><small>${escapeHtml(order.metode_pembayaran || '—')}</small></td>
+      <td><span class="payment-status-badge ${paymentClass}">${escapeHtml(paymentStatus)}</span><div class="payment-quick-actions"><button type="button" data-payment-decision="${Number(order.pesanan_id)}" data-payment-status="Lunas / Terverifikasi">Verifikasi Lunas</button><button type="button" data-payment-decision="${Number(order.pesanan_id)}" data-payment-status="Ditolak">Tolak</button></div></td>
       <td><select class="status-select" data-status-id="${Number(order.pesanan_id)}" aria-label="Status pesanan ${escapeHtml(order.kode_pelanggan || order.pesanan_id)}">${STATUS_OPTIONS.map((status) => `<option ${status === order.status_pesanan ? 'selected' : ''}>${status}</option>`).join('')}</select></td>
       <td><button class="delete-order" type="button" data-delete-id="${Number(order.pesanan_id)}">Hapus</button></td>
-    </tr>`).join('');
+    </tr>`;
+  }).join('');
 }
 
 function renderCompetitorTable(competitors) {
@@ -322,6 +329,10 @@ document.getElementById('orders-table-body').addEventListener('click', async (ev
     window.alert(error.message);
     button.disabled = false;
   }
+});
+
+window.addEventListener('payment-status-updated', () => {
+  loadOrders().catch((error) => window.alert(error.message));
 });
 
 document.getElementById('competitor-table-body').addEventListener('click', async (event) => {
@@ -432,7 +443,7 @@ document.getElementById('point-form').addEventListener('submit', async (event) =
 });
 
 loadDashboard().catch((error) => {
-  document.getElementById('orders-table-body').innerHTML = `<tr><td colspan="7" class="table-empty">${escapeHtml(error.message)} Pastikan database sudah diimpor.</td></tr>`;
+  document.getElementById('orders-table-body').innerHTML = `<tr><td colspan="9" class="table-empty">${escapeHtml(error.message)} Pastikan database sudah diimpor.</td></tr>`;
   document.getElementById('recommendation-list').textContent = error.message;
 });
 setTimeout(() => map.invalidateSize(), 100);

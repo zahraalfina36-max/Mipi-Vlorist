@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#292630">
   <title>Manajemen Produk — Mipi Vlorist</title>
+  <script>document.documentElement.classList.add('auth-pending');</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,12 +15,12 @@
 <body class="admin-page">
   <div class="admin-layout">
     <aside class="admin-sidebar">
-      <a class="admin-brand" href="/"><span class="admin-brand-mark">m</span><span>Mipi <i>Vlorist</i></span></a>
+      <a class="admin-brand" href="/index.html"><span class="admin-brand-mark">m</span><span>Mipi <i>Vlorist</i></span></a>
       <p class="admin-nav-caption">WORKSPACE</p>
       <nav class="admin-nav" aria-label="Navigasi admin">
         <a href="/admin.html" class="admin-nav-link active"><span>▦</span> Katalog produk</a>
         <a href="/dashboard.html" class="admin-nav-link"><span>⌖</span> Dashboard geospasial</a>
-        <a href="/" class="admin-nav-link"><span>↗</span> Lihat website toko</a>
+        <a href="/index.html" class="admin-nav-link"><span>↗</span> Lihat website toko</a>
       </nav>
       <div class="admin-sidebar-note"><span class="admin-live-dot"></span><div><b>Admin workspace</b><small>Kelola koleksi Mipi Vlorist</small></div></div>
       <div class="admin-sidebar-footer">MIPI VLORIST <span>·</span> ADMIN</div>
@@ -28,7 +29,7 @@
     <main class="admin-main">
       <header class="admin-topbar">
         <div class="admin-breadcrumb">Workspace <span>/</span> <b>Katalog produk</b></div>
-        <a class="admin-store-link" href="/">Buka website toko <span>↗</span></a>
+        <div class="admin-topbar-actions"><a class="admin-store-link" href="/index.html">Buka website toko <span>↗</span></a><button id="logout-button" class="admin-button admin-button-outline" type="button">Logout / Keluar</button></div>
       </header>
 
       <section class="admin-intro">
@@ -45,6 +46,21 @@
         <article class="admin-metric"><span class="metric-symbol metric-artificial">✿</span><div><small>Bunga artificial</small><strong id="metric-artificial">—</strong></div></article>
         <article class="admin-metric"><span class="metric-symbol metric-fresh">❀</span><div><small>Fresh flower</small><strong id="metric-fresh">—</strong></div></article>
         <article class="admin-metric"><span class="metric-symbol metric-chenille">✽</span><div><small>Kawat bulu</small><strong id="metric-chenille">—</strong></div></article>
+      </section>
+
+      <section class="admin-catalog-panel admin-payment-panel">
+        <div class="admin-panel-heading">
+          <div><p class="admin-overline">PEMERIKSAAN TRANSAKSI</p><h2>Bukti pembayaran masuk</h2></div>
+          <button id="refresh-payment-orders" class="admin-button admin-button-outline" type="button">↻ Perbarui pesanan</button>
+        </div>
+        <p class="admin-intro-copy">Periksa bukti transfer pelanggan, lalu tandai pembayaran lunas atau tolak bukti.</p>
+        <div class="admin-table-scroll">
+          <table class="admin-product-table payment-orders-table">
+            <thead><tr><th>Pelanggan</th><th>Produk</th><th>Total tagihan</th><th>Metode & Bukti Bayar</th><th>Status Pembayaran</th><th>Aksi</th></tr></thead>
+            <tbody id="admin-payment-rows" data-payment-orders><tr><td colspan="6" class="admin-empty">Memuat pesanan…</td></tr></tbody>
+          </table>
+        </div>
+        <div id="admin-payment-feedback" class="admin-feedback" role="status" aria-live="polite"></div>
       </section>
 
       <div class="admin-workspace">
@@ -79,17 +95,21 @@
               </label>
             </div>
             <label>Harga jual (Rp)
-              <div class="admin-price-input"><span>Rp</span><input name="harga" type="number" min="1" max="1000000000" step="500" required placeholder="85000"></div>
+              <div class="admin-price-input"><span>Rp</span><input name="harga" type="number" min="500" max="1000000000" step="500" required placeholder="85000"></div>
             </label>
             <label>Deskripsi produk
               <textarea name="deskripsi" rows="4" maxlength="5000" placeholder="Ceritakan detail bunga, ukuran, atau ketersediaan…"></textarea>
             </label>
-            <label>URL foto produk
-              <input name="foto_url" maxlength="500" placeholder="https://… atau /images/nama-foto.jpg">
+            <label>Path atau URL gambar produk
+              <input id="product-image-url" name="gambar_url" maxlength="500" placeholder="images/nama-foto.jpg atau https://…">
             </label>
             <label>Kredit / sumber foto
               <input name="foto_kredit" maxlength="180" placeholder="Nama fotografer atau sumber gambar">
             </label>
+            <div class="admin-image-preview">
+              <img id="product-image-preview" src="/images/bouquet-fallback.svg" alt="Pratinjau foto produk" onerror="this.onerror=null;this.src='/images/bouquet-fallback.svg'">
+              <span>Pratinjau gambar produk</span>
+            </div>
             <div class="admin-editor-actions">
               <button id="cancel-edit" class="admin-button admin-button-outline hidden" type="button">Batal edit</button>
               <button id="save-product" class="admin-button admin-button-primary" type="submit">Simpan produk <span>↗</span></button>
@@ -98,9 +118,29 @@
           <div class="admin-editor-tip"><b>Catatan untuk fresh flower</b><p>Sertakan info ketersediaan harian atau pengganti bunga pada deskripsi agar pelanggan mendapat ekspektasi yang jelas.</p></div>
         </aside>
       </div>
-      <footer class="admin-footer">Mipi Vlorist <span>·</span> Product Studio</footer>
+      <footer class="admin-footer">Mipi Vlorist <span>·</span> Product Studio <span>·</span> WhatsApp: <a href="https://wa.me/6283839393416" target="_blank" rel="noopener noreferrer">0838-3939-3416</a></footer>
     </main>
   </div>
+  <div id="payment-review-modal" class="payment-review-modal" role="dialog" aria-modal="true" aria-labelledby="payment-review-title" aria-hidden="true" hidden>
+    <div class="payment-review-backdrop" data-close-payment-modal></div>
+    <section class="payment-review-panel">
+      <button class="payment-review-close" type="button" data-close-payment-modal aria-label="Tutup pemeriksa bukti">×</button>
+      <p class="eyebrow">Pemeriksaan transaksi</p><h2 id="payment-review-title">Bukti Pembayaran</h2>
+      <dl class="payment-review-details">
+        <div><dt>Kode pelanggan</dt><dd data-payment-field="code"></dd></div>
+        <div><dt>Nama pelanggan</dt><dd data-payment-field="customer"></dd></div>
+        <div><dt>Produk</dt><dd data-payment-field="product"></dd></div>
+        <div><dt>Total tagihan</dt><dd data-payment-field="total"></dd></div>
+        <div><dt>Metode pembayaran</dt><dd data-payment-field="method"></dd></div>
+      </dl>
+      <img class="payment-review-image" data-payment-review-image alt="Bukti transaksi pelanggan" hidden>
+      <p class="payment-review-no-image" data-payment-no-image hidden>Tidak ada lampiran bukti pembayaran.</p>
+      <p class="payment-review-feedback" data-payment-review-feedback role="status" aria-live="polite"></p>
+      <div class="payment-review-actions"><button type="button" class="payment-approve" data-review-status="Lunas / Terverifikasi">Setujui & Tandai Lunas</button><button type="button" class="payment-reject" data-review-status="Ditolak">Tolak Bukti</button></div>
+    </section>
+  </div>
+  <script src="/js/auth.js"></script>
   <script src="/js/admin.js"></script>
+  <script src="/js/payment-review.js"></script>
 </body>
 </html>

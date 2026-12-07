@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8eef0">
+  <title>Masuk — Mipi Vlorist</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="login-page">
+  <main class="login-shell">
+    <a class="brand login-brand" href="/login.html"><span class="brand-mark">m</span><span>Mipi <i>Vlorist</i></span></a>
+    <section class="login-card">
+      <div class="login-illustration" aria-hidden="true">
+        <span class="login-flower login-flower-one">✿</span>
+        <span class="login-flower login-flower-two">❀</span>
+        <span class="login-flower login-flower-three">✽</span>
+        <div class="login-bouquet">✿ <span>❀</span> ✿</div>
+        <p>Rangkai momen<br>jadi lebih berkesan.</p>
+        <small>HANDMADE WITH LOVE · PANGKALPINANG</small>
+      </div>
+      <div class="login-content">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> Selamat datang</p>
+        <h1 class="login-title">Masuk ke <em>Mipi.</em></h1>
+        <p class="login-subtitle">Pilih akses sesuai kebutuhanmu.</p>
+        <div class="login-tabs" role="tablist" aria-label="Pilih jenis akses">
+          <button class="login-tab is-active" type="button" role="tab" id="admin-tab" aria-controls="admin-panel" aria-selected="true">Login Admin</button>
+          <button class="login-tab" type="button" role="tab" id="customer-tab" aria-controls="customer-panel" aria-selected="false">Pengunjung</button>
+        </div>
+
+        <section id="admin-panel" class="login-panel" role="tabpanel" aria-labelledby="admin-tab">
+          <form id="admin-login-form" class="login-form">
+            <label for="admin-username">Username</label>
+            <input id="admin-username" name="username" type="text" autocomplete="username" maxlength="100" required placeholder="Username admin">
+            <label for="admin-password">Password</label>
+            <input id="admin-password" name="password" type="password" autocomplete="current-password" maxlength="200" required placeholder="Password admin">
+            <div id="admin-login-feedback" class="login-feedback" role="alert" aria-live="polite"></div>
+            <button id="admin-login-submit" class="button button-primary login-submit" type="submit">Masuk sebagai Admin <span>↗</span></button>
+          </form>
+        </section>
+
+        <section id="customer-panel" class="login-panel" role="tabpanel" aria-labelledby="customer-tab" hidden>
+          <form id="customer-login-form" class="login-form">
+            <label for="customer-name">Nama lengkap</label>
+            <input id="customer-name" name="nama" type="text" autocomplete="name" maxlength="100" required placeholder="Nama yang akan kami sapa">
+            <label for="customer-whatsapp">Nomor WhatsApp <span>(opsional)</span></label>
+            <input id="customer-whatsapp" name="nomor_wa" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="08xx xxxx xxxx">
+            <div id="customer-login-feedback" class="login-feedback" role="alert" aria-live="polite"></div>
+            <button class="button button-primary login-submit" type="submit">Masuk ke Toko Mipi Vlorist <span>↗</span></button>
+            <button id="guest-login" class="guest-button" type="button">Lanjut sebagai Tamu</button>
+          </form>
+        </section>
+        <p class="login-footnote">Dengan melanjutkan, kamu dapat melihat koleksi dan mengisi pesanan buket.</p>
+      </div>
+    </section>
+    <footer class="login-footer">© <span id="login-year"></span> Mipi Vlorist · Dirangkai dengan hangat di Pangkalpinang · WhatsApp: <a href="https://wa.me/6283839393416" target="_blank" rel="noopener noreferrer">0838-3939-3416</a></footer>
+  </main>
+  <script src="/js/login.js"></script>
+</body>
+</html>

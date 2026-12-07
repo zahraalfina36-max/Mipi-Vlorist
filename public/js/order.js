@@ -1,23 +1,16 @@
 const API_BASE = '/api';
 let production = { latitude: -2.118, longitude: 106.105 };
-const WHATSAPP_NUMBER = '6281234567890'; // Ganti dengan nomor resmi Mipi Vlorist.
+let WHATSAPP_NUMBER = '6283839393416';
 const formatter = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
 
 const FALLBACK_PRODUCTS = [
-  { produk_id: 1, nama_produk: 'Buket Wisuda Kawat Bulu', jenis_bunga: 'Kawat Bulu', kategori: 'Wisuda', harga: 85000, deskripsi: 'Buket chenille stem warna pilihan, cocok untuk hadiah wisuda.', gambar_url: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=900&h=900&q=85' },
-  { produk_id: 2, nama_produk: 'Buket Ulang Tahun Pastel', jenis_bunga: 'Kawat Bulu', kategori: 'Ulang Tahun', harga: 95000, deskripsi: 'Rangkaian warna pastel dengan kartu ucapan personal.', gambar_url: 'https://images.unsplash.com/photo-1520763185298-1b434c919102?auto=format&fit=crop&w=900&h=900&q=85' },
-  { produk_id: 3, nama_produk: 'Buket Anniversary Rose Chenille', jenis_bunga: 'Kawat Bulu', kategori: 'Anniversary', harga: 125000, deskripsi: 'Buket mawar kawat bulu dengan wrapping premium.', gambar_url: 'https://images.unsplash.com/photo-1525310072745-f49212b5ac6d?auto=format&fit=crop&w=900&h=900&q=85' },
-  { produk_id: 4, nama_produk: 'Mini Bouquet Hemat', jenis_bunga: 'Kawat Bulu', kategori: 'Mini Bouquet', harga: 25000, deskripsi: 'Buket mungil untuk hadiah sederhana dan manis.', gambar_url: 'https://images.unsplash.com/photo-1494337095615-b5f370aad75f?auto=format&fit=crop&w=900&h=900&q=85' },
-  { produk_id: 5, nama_produk: 'Buket Satu Tangkai', jenis_bunga: 'Kawat Bulu', kategori: 'Mini Bouquet', harga: 35000, deskripsi: 'Satu bunga chenille stem pilihan dalam kemasan minimalis.', gambar_url: 'https://images.unsplash.com/photo-1518895949257-7621c3c786d7?auto=format&fit=crop&w=900&h=900&q=85' },
-  { produk_id: 6, nama_produk: 'Buket Custom + Boneka & Kartu Ucapan', jenis_bunga: 'Kawat Bulu', kategori: 'Custom', harga: 150000, deskripsi: 'Buket sesuai warna dan ukuran pilihan, termasuk boneka dan kartu ucapan.', gambar_url: 'https://images.unsplash.com/photo-1526045478516-99145907023c?auto=format&fit=crop&w=900&h=900&q=85' },
-  { produk_id: 7, nama_produk: 'Buket Artificial Pastel', jenis_bunga: 'Bunga Artificial', kategori: 'Ulang Tahun', harga: 75000, deskripsi: 'Buket bunga artificial warna pastel yang tahan lama dan mudah dirawat.', gambar_url: 'https://images.unsplash.com/photo-1487530811176-3780de880c2d?auto=format&fit=crop&w=900&h=900&q=85' },
-  { produk_id: 8, nama_produk: 'Buket Wisuda Artificial Premium', jenis_bunga: 'Bunga Artificial', kategori: 'Wisuda', harga: 125000, deskripsi: 'Rangkaian bunga artificial premium dengan wrapping pilihan.', gambar_url: 'https://images.unsplash.com/photo-1523438885200-e635ba2c371e?auto=format&fit=crop&w=900&h=900&q=85' },
-  { produk_id: 9, nama_produk: 'Fresh Flower Bouquet Pastel', jenis_bunga: 'Fresh Flower', kategori: 'Ulang Tahun', harga: 135000, deskripsi: 'Rangkaian bunga segar bernuansa pastel; jenis bunga mengikuti ketersediaan harian.', gambar_url: 'https://images.unsplash.com/photo-1494972308805-463bc619d34e?auto=format&fit=crop&w=900&h=900&q=85' },
-  { produk_id: 10, nama_produk: 'Fresh Rose Bouquet', jenis_bunga: 'Fresh Flower', kategori: 'Anniversary', harga: 150000, deskripsi: 'Buket mawar segar pilihan dengan kartu ucapan personal.', gambar_url: 'https://images.unsplash.com/photo-1519378058457-4c29a0a2efac?auto=format&fit=crop&w=900&h=900&q=85' },
-  { produk_id: 11, nama_produk: 'Artificial Daisy Garden', jenis_bunga: 'Bunga Artificial', kategori: 'Mini Bouquet', harga: 65000, deskripsi: 'Rangkaian daisy artificial ceria dalam wrapping warna pilihan.', gambar_url: 'https://images.unsplash.com/photo-1468327768560-75b778cbb551?auto=format&fit=crop&w=900&h=900&q=85' },
-  { produk_id: 12, nama_produk: 'Buket Mawar Artificial Premium', jenis_bunga: 'Bunga Artificial', kategori: 'Anniversary', harga: 120000, deskripsi: 'Buket mawar artificial premium yang tahan lama untuk hadiah spesial.', gambar_url: 'https://images.unsplash.com/photo-1457089328109-e5d9bd499191?auto=format&fit=crop&w=900&h=900&q=85' },
-  { produk_id: 13, nama_produk: 'Fresh Daisy & Baby Breath', jenis_bunga: 'Fresh Flower', kategori: 'Hadiah Lainnya', harga: 115000, deskripsi: 'Daisy dan baby breath segar; komposisi mengikuti stok bunga harian.', gambar_url: 'https://images.unsplash.com/photo-1563241527-3004b7be0ffd?auto=format&fit=crop&w=900&h=900&q=85' },
-  { produk_id: 14, nama_produk: 'Fresh Sunflower Bouquet', jenis_bunga: 'Fresh Flower', kategori: 'Ulang Tahun', harga: 130000, deskripsi: 'Buket bunga matahari segar bernuansa cerah dengan wrapping pilihan.', gambar_url: 'https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=900&h=900&q=85' }
+  { produk_id: 1, nama_produk: 'Thumbelina Bouquet (Artificial)', jenis_bunga: 'Bunga Artificial', kategori: 'Bunga Artificial', harga: 150000, deskripsi: 'Buket bunga artificial model Thumbelina ukuran besar estetik, awet dan cocok untuk hadiah wisuda maupun ulang tahun.', gambar_url: '/images/artificial-thumbelina.jpg' },
+  { produk_id: 2, nama_produk: 'Lily Bouquet (Artificial)', jenis_bunga: 'Bunga Artificial', kategori: 'Bunga Artificial', harga: 100000, deskripsi: 'Rangkaian buket bunga lily artificial elegan dengan wrapping premium, tahan lama dan tidak mudah layu.', gambar_url: '/images/artificial-lily.jpg' },
+  { produk_id: 3, nama_produk: 'Sunflower Bouquet (Artificial)', jenis_bunga: 'Bunga Artificial', kategori: 'Bunga Artificial', harga: 90000, deskripsi: 'Buket bunga matahari artificial cerah penuh semangat, pilihan favorit untuk hadiah sidang dan wisuda.', gambar_url: '/images/artificial-sunflower.jpg' },
+  { produk_id: 4, nama_produk: 'Krisan Bouquet (Artificial)', jenis_bunga: 'Bunga Artificial', kategori: 'Bunga Artificial', harga: 85000, deskripsi: 'Buket bunga krisan artificial lembut dengan perpaduan warna pastel yang manis untuk sahabat atau pasangan.', gambar_url: '/images/artificial-krisan.jpg' },
+  { produk_id: 5, nama_produk: 'Lily Kawat Bulu (Chenille Stem)', jenis_bunga: 'Kawat Bulu', kategori: 'Kawat Bulu', harga: 70000, deskripsi: 'Buket bunga lily handmade dari kawat bulu (chenille stem) bertekstur lembut, bisa disimpan selamanya sebagai pajangan.', gambar_url: '/images/kawat-lily.jpg' },
+  { produk_id: 6, nama_produk: 'Thumbelina Kawat Bulu (Chenille Stem)', jenis_bunga: 'Kawat Bulu', kategori: 'Kawat Bulu', harga: 80000, deskripsi: 'Buket sedang model Thumbelina dari kawat bulu handmade, praktis, lucu, dan ramah di kantong mahasiswa.', gambar_url: '/images/kawat-thumbelina.jpg' },
+  { produk_id: 7, nama_produk: 'Rose Kawat Bulu (Chenille Stem)', jenis_bunga: 'Kawat Bulu', kategori: 'Kawat Bulu', harga: 75000, deskripsi: 'Buket bunga mawar handmade dari kawat bulu (chenille stem) lembut dengan wrapping premium, awet selamanya dan cocok untuk hadiah wisuda maupun ulang tahun.', gambar_url: '/images/kawat-rose.jpg' }
 ];
 
 let products = FALLBACK_PRODUCTS;
@@ -27,6 +20,7 @@ let selectedCoordinates = null;
 let destinationMarker = null;
 let orderMap;
 let productionLayer;
+let paymentPreviewUrl = null;
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, (character) => ({
@@ -76,6 +70,24 @@ function updateSummary() {
   document.getElementById('summary-quantity').textContent = `${quantity} item`;
   document.getElementById('summary-shipping').textContent = formatter.format(fee);
   document.getElementById('summary-total').textContent = formatter.format(subtotal + fee);
+  document.getElementById('payment-total').textContent = formatter.format(subtotal + fee);
+}
+
+function updatePaymentPreview(event) {
+  const input = event.currentTarget;
+  const preview = document.getElementById('payment-proof-preview');
+  const file = input.files[0];
+  input.setCustomValidity(file && file.size > 5 * 1024 * 1024 ? 'Ukuran bukti pembayaran maksimal 5 MB.' : '');
+  if (paymentPreviewUrl) URL.revokeObjectURL(paymentPreviewUrl);
+  paymentPreviewUrl = null;
+  if (!file || file.size > 5 * 1024 * 1024) {
+    preview.hidden = true;
+    preview.removeAttribute('src');
+    return;
+  }
+  paymentPreviewUrl = URL.createObjectURL(file);
+  preview.src = paymentPreviewUrl;
+  preview.hidden = false;
 }
 
 function chooseLocation(latitude, longitude, label) {
@@ -186,6 +198,18 @@ function renderCampusPresets() {
 
 async function loadCatalogAndLocations() {
   try {
+    const configResponse = await fetch(`${API_BASE}/store-config`);
+    if (configResponse.ok) {
+      const config = await configResponse.json();
+      if (/^62\d{8,15}$/.test(config.whatsappNumber)) {
+        WHATSAPP_NUMBER = config.whatsappNumber;
+      }
+    }
+  } catch (error) {
+    console.warn('Konfigurasi nomor WhatsApp toko tidak tersedia; memakai nomor bawaan.', error);
+  }
+
+  try {
     const productResponse = await fetch(`${API_BASE}/produk`);
     if (!productResponse.ok) throw new Error(`API katalog merespons ${productResponse.status}.`);
     const productData = await productResponse.json();
@@ -198,7 +222,7 @@ async function loadCatalogAndLocations() {
   renderProducts();
 
   try {
-    const locationResponse = await fetch(`${API_BASE}/geospasial`);
+    const locationResponse = await fetch(`${API_BASE}/public-locations`);
     if (!locationResponse.ok) throw new Error(`API geospasial merespons ${locationResponse.status}.`);
     const locationData = await locationResponse.json();
     const source = (locationData.produksi || [])[0];
@@ -225,6 +249,21 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   document.getElementById('produk_id').addEventListener('change', updateSummary);
   document.getElementById('jumlah').addEventListener('input', updateSummary);
+  document.getElementById('buktiPembayaran').addEventListener('change', updatePaymentPreview);
+  document.getElementById('copy-payment-number').addEventListener('click', async () => {
+    const selectedMethod = document.querySelector('[name="metode_pembayaran"]:checked');
+    const feedback = document.getElementById('copy-payment-feedback');
+    try {
+      await navigator.clipboard.writeText(selectedMethod.dataset.paymentNumber);
+      feedback.textContent = 'Tersalin!';
+      feedback.classList.add('is-visible');
+      setTimeout(() => feedback.classList.remove('is-visible'), 1800);
+    } catch (error) {
+      feedback.textContent = 'Tidak dapat menyalin. Silakan salin nomor secara manual.';
+      feedback.classList.add('is-visible');
+      console.warn('Nomor pembayaran gagal disalin ke clipboard.', error);
+    }
+  });
   document.getElementById('product-filters').addEventListener('click', (event) => {
     const button = event.target.closest('[data-flower-type]');
     if (!button) return;
@@ -277,40 +316,44 @@ async function submitOrder(event) {
   if (!form.reportValidity()) return;
 
   const formData = new FormData(form);
-  const payload = Object.fromEntries(formData.entries());
-  payload.produk_id = Number(payload.produk_id);
-  payload.jumlah = Number(payload.jumlah);
-  payload.latitude = selectedCoordinates.latitude;
-  payload.longitude = selectedCoordinates.longitude;
-  payload.catatan_custom = [
-    payload.warna_bunga && `Warna bunga: ${payload.warna_bunga}`,
-    payload.warna_wrap && `Warna wrap: ${payload.warna_wrap}`,
-    payload.tambahan_aksesori && `Tambahan: ${payload.tambahan_aksesori}`,
-    payload.ucapan_kartu && `Kartu ucapan: ${payload.ucapan_kartu}`,
-    payload.catatan_custom && `Catatan lain: ${payload.catatan_custom}`
-  ].filter(Boolean).join('; ');
+  const customerName = formData.get('nama_pelanggan');
+  const selectedProductId = Number(formData.get('produk_id'));
+  const quantity = Number(formData.get('jumlah'));
+  const paymentMethod = formData.get('metode_pembayaran');
+  formData.set('produk_id', String(selectedProductId));
+  formData.set('jumlah', String(quantity));
+  formData.set('latitude', String(selectedCoordinates.latitude));
+  formData.set('longitude', String(selectedCoordinates.longitude));
+  formData.set('catatan_custom', [
+    formData.get('warna_bunga') && `Warna bunga: ${formData.get('warna_bunga')}`,
+    formData.get('warna_wrap') && `Warna wrap: ${formData.get('warna_wrap')}`,
+    formData.get('tambahan_aksesori') && `Tambahan: ${formData.get('tambahan_aksesori')}`,
+    formData.get('ucapan_kartu') && `Kartu ucapan: ${formData.get('ucapan_kartu')}`,
+    formData.get('catatan_custom') && `Catatan lain: ${formData.get('catatan_custom')}`
+  ].filter(Boolean).join('; '));
   button.disabled = true;
   button.textContent = 'Menyimpan pesanan…';
   showFeedback('', false);
 
   try {
-    const response = await fetch(`${API_BASE}/pesanan`, {
+    const response = await fetch(`${API_BASE}/orders`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: formData
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Pesanan gagal disimpan.');
 
-    const product = selectedProduct();
+    const product = products.find((item) => item.produk_id === selectedProductId);
     const message = [
       'Halo Mipi Vlorist, saya ingin konfirmasi pesanan:',
       `Kode pelanggan: ${result.kode_pelanggan}`,
-      `Nama: ${payload.nama_pelanggan}`,
-      `Produk: ${product ? product.nama_produk : 'Buket pilihan'} (${payload.jumlah}x)`,
-      `Keperluan: ${payload.keperluan}`,
-      `Custom: ${payload.catatan_custom || '-'}`,
-      `Alamat: ${payload.alamat_pengiriman || selectedCoordinates.label}`,
+      `Nama: ${customerName}`,
+      `Produk: ${product ? product.nama_produk : 'Buket pilihan'} (${quantity}x)`,
+      `Keperluan: ${formData.get('keperluan')}`,
+      `Metode pembayaran: ${paymentMethod}`,
+      'Bukti transfer: Terlampir di Sistem',
+      `Custom: ${formData.get('catatan_custom') || '-'}`,
+      `Alamat: ${formData.get('alamat_pengiriman') || selectedCoordinates.label}`,
       `Jarak: ${result.jarak_km} km · ${result.zona_pengiriman}`,
       `Ongkir: ${formatter.format(result.ongkir)}`,
       `Total: ${formatter.format(result.total_harga)}`
@@ -321,6 +364,6 @@ async function submitOrder(event) {
     showFeedback(error.message, false);
   } finally {
     button.disabled = false;
-    button.innerHTML = 'Simpan & lanjut ke WhatsApp <span>↗</span>';
+    button.innerHTML = 'Kirim Pesanan & Konfirmasi WA <span>↗</span>';
   }
 }

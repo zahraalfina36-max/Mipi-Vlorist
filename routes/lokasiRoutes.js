@@ -1,5 +1,6 @@
 const express = require('express');
 const pool = require('../config/db');
+const { requireAdmin } = require('../middleware/auth');
 
 const router = express.Router();
 const wilayahValues = ['Sekitar Kampus', 'Area Kos', 'Pusat Kota', 'Lainnya'];
@@ -17,7 +18,19 @@ function validPoint(latitude, longitude) {
   return [lat, lng];
 }
 
-router.get('/geospasial', async (req, res, next) => {
+router.get('/public-locations', async (req, res, next) => {
+  try {
+    const [[production], [campuses]] = await Promise.all([
+      pool.query('SELECT nama_tempat, alamat, latitude, longitude FROM lokasi_produksi ORDER BY produksi_id'),
+      pool.query('SELECT nama_kampus, tanggal_wisuda, keterangan_promo, latitude, longitude FROM kampus_wisuda ORDER BY tanggal_wisuda')
+    ]);
+    res.json({ produksi: production, kampus_wisuda: campuses });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get('/geospasial', requireAdmin, async (req, res, next) => {
   try {
     const [
       [production],
@@ -69,7 +82,7 @@ router.get('/geospasial', async (req, res, next) => {
   }
 });
 
-router.post('/kompetitor', async (req, res, next) => {
+router.post('/kompetitor', requireAdmin, async (req, res, next) => {
   try {
     const { nama_kompetitor: name, jenis_usaha: type, alamat: address, latitude, longitude } = req.body;
     if (typeof name !== 'string' || !name.trim()) {
@@ -88,7 +101,7 @@ router.post('/kompetitor', async (req, res, next) => {
   }
 });
 
-router.put('/kompetitor/:id', async (req, res, next) => {
+router.put('/kompetitor/:id', requireAdmin, async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     const { nama_kompetitor: name, jenis_usaha: type, alamat: address, latitude, longitude } = req.body;
@@ -115,7 +128,7 @@ router.put('/kompetitor/:id', async (req, res, next) => {
   }
 });
 
-router.delete('/kompetitor/:id', async (req, res, next) => {
+router.delete('/kompetitor/:id', requireAdmin, async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id < 1) {
@@ -131,7 +144,7 @@ router.delete('/kompetitor/:id', async (req, res, next) => {
   }
 });
 
-router.post('/kampus', async (req, res, next) => {
+router.post('/kampus', requireAdmin, async (req, res, next) => {
   try {
     const { nama_kampus: name, tanggal_wisuda: graduationDate, keterangan_promo: promo, latitude, longitude } = req.body;
     if (typeof name !== 'string' || !name.trim()) {

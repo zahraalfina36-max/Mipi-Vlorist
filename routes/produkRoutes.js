@@ -1,5 +1,6 @@
 const express = require('express');
 const pool = require('../config/db');
+const { requireAdmin } = require('../middleware/auth');
 
 const router = express.Router();
 const flowerTypes = ['Kawat Bulu', 'Bunga Artificial', 'Fresh Flower'];
@@ -29,7 +30,7 @@ function readProduct(body) {
   if (category.length > 50) throw badRequest('Kategori maksimal 50 karakter.');
   if (!Number.isFinite(price) || price <= 0 || price > 1000000000) throw badRequest('Harga harus lebih dari Rp0 dan maksimal Rp1.000.000.000.');
   if (description.length > 5000) throw badRequest('Deskripsi maksimal 5.000 karakter.');
-  if (photoUrl.length > 500 || (photoUrl && !(/^https:\/\/[^\s]+$/i.test(photoUrl) || /^\/images\/[A-Za-z0-9_-]+\.(?:png|jpe?g|webp|svg)$/i.test(photoUrl)))) {
+  if (photoUrl.length > 500 || (photoUrl && !(/^https:\/\/[^\s]+$/i.test(photoUrl) || /^\/?images\/[A-Za-z0-9_-]+\.(?:png|jpe?g|webp|svg)$/i.test(photoUrl)))) {
     throw badRequest('Foto harus berupa URL HTTPS atau path gambar di folder /images/.');
   }
   if (photoCredit.length > 180) throw badRequest('Kredit foto maksimal 180 karakter.');
@@ -52,7 +53,7 @@ router.get('/', async (req, res, next) => {
         COALESCE(NULLIF(gambar_url, ''), NULLIF(foto_url, '')) AS gambar_url,
         COALESCE(NULLIF(foto_url, ''), NULLIF(gambar_url, '')) AS foto_url,
         foto_kredit
-       FROM produk ORDER BY produk_id`
+       FROM produk WHERE aktif = 1 ORDER BY produk_id`
     );
     res.json(rows);
   } catch (error) {
@@ -60,7 +61,7 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-router.post('/', async (req, res, next) => {
+router.post('/', requireAdmin, async (req, res, next) => {
   try {
     const product = readProduct(req.body);
     const [result] = await pool.execute(
@@ -83,7 +84,7 @@ router.post('/', async (req, res, next) => {
   }
 });
 
-router.put('/:id', async (req, res, next) => {
+router.put('/:id', requireAdmin, async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id < 1) throw badRequest('ID produk tidak valid.');
@@ -111,7 +112,7 @@ router.put('/:id', async (req, res, next) => {
   }
 });
 
-router.delete('/:id', async (req, res, next) => {
+router.delete('/:id', requireAdmin, async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id < 1) throw badRequest('ID produk tidak valid.');

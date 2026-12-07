@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f8eef0">
   <title>Dashboard Geospasial — Mipi Vlorist</title>
+  <script>document.documentElement.classList.add('auth-pending');</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,8 +16,8 @@
 <body class="bg-cream text-ink dashboard-body">
   <header class="site-header">
     <nav class="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 lg:px-8">
-      <a class="brand" href="/"><span class="brand-mark">m</span><span>Mipi <i>Vlorist</i></span></a>
-      <div class="flex items-center gap-5 text-sm font-semibold"><span class="dashboard-label">PANEL BISNIS</span><a class="nav-link" href="/admin.html">Kelola produk</a><a class="nav-link" href="/">← Katalog</a></div>
+      <a class="brand" href="/index.html"><span class="brand-mark">m</span><span>Mipi <i>Vlorist</i></span></a>
+      <div class="flex items-center gap-5 text-sm font-semibold"><span class="dashboard-label">PANEL BISNIS</span><a class="nav-link" href="/admin.html">Kelola produk</a><a class="nav-link" href="/index.html">← Katalog</a><button id="logout-button" class="button button-light" type="button">Logout / Keluar</button></div>
     </nav>
   </header>
   <main class="mx-auto max-w-7xl px-5 py-9 lg:px-8">
@@ -62,8 +63,26 @@
 
     <section class="dashboard-panel mt-7">
       <div class="panel-heading"><div><p class="eyebrow">Operasional</p><h2 class="panel-title">Manajemen pesanan</h2></div><span id="table-count" class="table-count">0 pesanan</span></div>
-      <div class="table-scroll"><table class="orders-table"><thead><tr><th>Pelanggan</th><th>Produk</th><th>Wilayah / momen</th><th>Jarak & ongkir</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="orders-table-body"><tr><td colspan="7" class="table-empty">Memuat data pesanan…</td></tr></tbody></table></div>
+      <div class="table-scroll"><table class="orders-table"><thead><tr><th>Pelanggan</th><th>Produk</th><th>Wilayah / momen</th><th>Jarak & ongkir</th><th>Total</th><th>Metode & Bukti Bayar</th><th>Status Pembayaran</th><th>Status Pesanan</th><th>Aksi</th></tr></thead><tbody id="orders-table-body"><tr><td colspan="9" class="table-empty">Memuat data pesanan…</td></tr></tbody></table></div>
     </section>
+    <div id="payment-review-modal" class="payment-review-modal" role="dialog" aria-modal="true" aria-labelledby="payment-review-title" aria-hidden="true" hidden>
+      <div class="payment-review-backdrop" data-close-payment-modal></div>
+      <section class="payment-review-panel">
+        <button class="payment-review-close" type="button" data-close-payment-modal aria-label="Tutup pemeriksa bukti">×</button>
+        <p class="eyebrow">Pemeriksaan transaksi</p><h2 id="payment-review-title">Bukti Pembayaran</h2>
+        <dl class="payment-review-details">
+          <div><dt>Kode pelanggan</dt><dd data-payment-field="code"></dd></div>
+          <div><dt>Nama pelanggan</dt><dd data-payment-field="customer"></dd></div>
+          <div><dt>Produk</dt><dd data-payment-field="product"></dd></div>
+          <div><dt>Total tagihan</dt><dd data-payment-field="total"></dd></div>
+          <div><dt>Metode pembayaran</dt><dd data-payment-field="method"></dd></div>
+        </dl>
+        <img class="payment-review-image" data-payment-review-image alt="Bukti transaksi pelanggan" hidden>
+        <p class="payment-review-no-image" data-payment-no-image hidden>Tidak ada lampiran bukti pembayaran.</p>
+        <p class="payment-review-feedback" data-payment-review-feedback role="status" aria-live="polite"></p>
+        <div class="payment-review-actions"><button type="button" class="payment-approve" data-review-status="Lunas / Terverifikasi">Setujui & Tandai Lunas</button><button type="button" class="payment-reject" data-review-status="Ditolak">Tolak Bukti</button></div>
+      </section>
+    </div>
 
     <section class="grid gap-6 mt-7 lg:grid-cols-[.8fr_1.2fr]">
       <article class="dashboard-panel add-point-panel">
@@ -93,9 +112,11 @@
       <div class="table-scroll"><table class="orders-table competitor-table"><thead><tr><th>Nama kompetitor</th><th>Jenis usaha</th><th>Alamat</th><th>Koordinat</th><th>Aksi</th></tr></thead><tbody id="competitor-table-body"><tr><td colspan="5" class="table-empty">Memuat kompetitor…</td></tr></tbody></table></div>
     </section>
   </main>
-  <footer class="site-footer mt-12"><div class="mx-auto flex max-w-7xl flex-col justify-between gap-3 px-5 py-7 sm:flex-row lg:px-8"><a class="brand" href="/"><span class="brand-mark">m</span><span>Mipi <i>Vlorist</i></span></a><p>Ruang kendali bisnis · Pangkalpinang</p></div></footer>
+  <footer class="site-footer mt-12"><div class="mx-auto flex max-w-7xl flex-col justify-between gap-3 px-5 py-7 sm:flex-row lg:px-8"><a class="brand" href="/index.html"><span class="brand-mark">m</span><span>Mipi <i>Vlorist</i></span></a><p>Ruang kendali bisnis · Pangkalpinang · WhatsApp: <a href="https://wa.me/6283839393416" target="_blank" rel="noopener noreferrer">0838-3939-3416</a></p></div></footer>
+  <script src="/js/auth.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="/js/dashboard.js"></script>
+  <script src="/js/payment-review.js"></script>
 </body>
 </html>

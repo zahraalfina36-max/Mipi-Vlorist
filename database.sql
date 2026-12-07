@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS produk (
   kategori VARCHAR(50),
   harga DECIMAL(10,2) NOT NULL,
   deskripsi TEXT,
+  aktif TINYINT(1) NOT NULL DEFAULT 1,
   gambar_url VARCHAR(500),
   foto_url VARCHAR(500),
   foto_kredit VARCHAR(180)
@@ -71,6 +72,22 @@ PREPARE gambar_url_statement FROM @gambar_url_migration;
 EXECUTE gambar_url_statement;
 DEALLOCATE PREPARE gambar_url_statement;
 
+SET @produk_aktif_exists = (
+  SELECT COUNT(*)
+  FROM INFORMATION_SCHEMA.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'produk'
+    AND COLUMN_NAME = 'aktif'
+);
+SET @produk_aktif_migration = IF(
+  @produk_aktif_exists = 0,
+  'ALTER TABLE produk ADD COLUMN aktif TINYINT(1) NOT NULL DEFAULT 1 AFTER deskripsi',
+  'SELECT 1'
+);
+PREPARE produk_aktif_statement FROM @produk_aktif_migration;
+EXECUTE produk_aktif_statement;
+DEALLOCATE PREPARE produk_aktif_statement;
+
 SET @foto_kredit_exists = (
   SELECT COUNT(*)
   FROM INFORMATION_SCHEMA.COLUMNS
@@ -104,7 +121,10 @@ CREATE TABLE IF NOT EXISTS pesanan (
   zona_pengiriman ENUM('Area Dekat (0-3 km)', 'Area Sedang (3-7 km)', 'Area Jauh (7-10 km)', 'Luar Zona (>10 km)'),
   ongkir DECIMAL(10,2),
   total_harga DECIMAL(10,2),
-  metode_pembayaran VARCHAR(50),
+  metode_pembayaran VARCHAR(100),
+  bukti_pembayaran VARCHAR(255),
+  status_pembayaran ENUM('Menunggu Verifikasi', 'Lunas / Terverifikasi', 'Ditolak')
+    NOT NULL DEFAULT 'Menunggu Verifikasi',
   status_pesanan ENUM('Pre-Order', 'Diproses', 'Siap Kirim', 'Selesai') NOT NULL DEFAULT 'Pre-Order',
   tanggal_pesan TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_pesanan_produk FOREIGN KEY (produk_id)
@@ -112,6 +132,45 @@ CREATE TABLE IF NOT EXISTS pesanan (
   INDEX idx_pesanan_filter (wilayah, keperluan, status_pesanan),
   INDEX idx_pesanan_tanggal (tanggal_pesan)
 ) ENGINE=InnoDB;
+
+SET @metode_pembayaran_exists = (
+  SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pesanan' AND COLUMN_NAME = 'metode_pembayaran'
+);
+SET @metode_pembayaran_migration = IF(
+  @metode_pembayaran_exists = 0,
+  'ALTER TABLE pesanan ADD COLUMN metode_pembayaran VARCHAR(100)',
+  'ALTER TABLE pesanan MODIFY COLUMN metode_pembayaran VARCHAR(100)'
+);
+PREPARE metode_pembayaran_statement FROM @metode_pembayaran_migration;
+EXECUTE metode_pembayaran_statement;
+DEALLOCATE PREPARE metode_pembayaran_statement;
+
+SET @bukti_pembayaran_exists = (
+  SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pesanan' AND COLUMN_NAME = 'bukti_pembayaran'
+);
+SET @bukti_pembayaran_migration = IF(
+  @bukti_pembayaran_exists = 0,
+  'ALTER TABLE pesanan ADD COLUMN bukti_pembayaran VARCHAR(255)',
+  'SELECT 1'
+);
+PREPARE bukti_pembayaran_statement FROM @bukti_pembayaran_migration;
+EXECUTE bukti_pembayaran_statement;
+DEALLOCATE PREPARE bukti_pembayaran_statement;
+
+SET @status_pembayaran_exists = (
+  SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pesanan' AND COLUMN_NAME = 'status_pembayaran'
+);
+SET @status_pembayaran_migration = IF(
+  @status_pembayaran_exists = 0,
+  'ALTER TABLE pesanan ADD COLUMN status_pembayaran ENUM(''Menunggu Verifikasi'', ''Lunas / Terverifikasi'', ''Ditolak'') NOT NULL DEFAULT ''Menunggu Verifikasi''',
+  'SELECT 1'
+);
+PREPARE status_pembayaran_statement FROM @status_pembayaran_migration;
+EXECUTE status_pembayaran_statement;
+DEALLOCATE PREPARE status_pembayaran_statement;
 
 CREATE TABLE IF NOT EXISTS kampus_wisuda (
   kampus_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -134,66 +193,102 @@ CREATE TABLE IF NOT EXISTS kompetitor (
 INSERT IGNORE INTO lokasi_produksi (produksi_id, nama_tempat, alamat, latitude, longitude) VALUES
 (1, 'Rumah Produksi Mipi Vlorist', 'Balunijuk, Merawang, Kabupaten Bangka, Kepulauan Bangka Belitung', -2.11800000, 106.10500000);
 
-INSERT IGNORE INTO produk (produk_id, nama_produk, jenis_bunga, kategori, harga, deskripsi) VALUES
-(1, 'Buket Wisuda Kawat Bulu', 'Kawat Bulu', 'Wisuda', 85000, 'Buket chenille stem warna pilihan, cocok untuk hadiah wisuda.'),
-(2, 'Buket Ulang Tahun Pastel', 'Kawat Bulu', 'Ulang Tahun', 95000, 'Rangkaian warna pastel dengan kartu ucapan personal.'),
-(3, 'Buket Anniversary Rose Chenille', 'Kawat Bulu', 'Anniversary', 125000, 'Buket mawar kawat bulu dengan wrapping premium.'),
-(4, 'Mini Bouquet Hemat', 'Kawat Bulu', 'Mini Bouquet', 25000, 'Buket mungil untuk hadiah sederhana dan manis.'),
-(5, 'Buket Satu Tangkai', 'Kawat Bulu', 'Mini Bouquet', 35000, 'Satu bunga chenille stem pilihan dalam kemasan minimalis.'),
-(6, 'Buket Custom + Boneka & Kartu Ucapan', 'Kawat Bulu', 'Custom', 150000, 'Buket sesuai warna dan ukuran pilihan, termasuk boneka dan kartu ucapan.'),
-(7, 'Buket Artificial Pastel', 'Bunga Artificial', 'Ulang Tahun', 75000, 'Buket bunga artificial warna pastel yang tahan lama dan mudah dirawat.'),
-(8, 'Buket Wisuda Artificial Premium', 'Bunga Artificial', 'Wisuda', 125000, 'Rangkaian bunga artificial premium dengan wrapping pilihan.'),
-(9, 'Fresh Flower Bouquet Pastel', 'Fresh Flower', 'Ulang Tahun', 135000, 'Rangkaian bunga segar bernuansa pastel; jenis bunga mengikuti ketersediaan harian.'),
-(10, 'Fresh Rose Bouquet', 'Fresh Flower', 'Anniversary', 150000, 'Buket mawar segar pilihan dengan kartu ucapan personal.'),
-(11, 'Artificial Daisy Garden', 'Bunga Artificial', 'Mini Bouquet', 65000, 'Rangkaian daisy artificial ceria dalam wrapping warna pilihan.'),
-(12, 'Buket Mawar Artificial Premium', 'Bunga Artificial', 'Anniversary', 120000, 'Buket mawar artificial premium yang tahan lama untuk hadiah spesial.'),
-(13, 'Fresh Daisy & Baby Breath', 'Fresh Flower', 'Hadiah Lainnya', 115000, 'Daisy dan baby breath segar; komposisi mengikuti stok bunga harian.'),
-(14, 'Fresh Sunflower Bouquet', 'Fresh Flower', 'Ulang Tahun', 130000, 'Buket bunga matahari segar bernuansa cerah dengan wrapping pilihan.');
-
 UPDATE produk
-SET gambar_url = CASE nama_produk
-  WHEN 'Buket Wisuda Kawat Bulu' THEN 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=900&h=900&q=85'
-  WHEN 'Buket Ulang Tahun Pastel' THEN 'https://images.unsplash.com/photo-1520763185298-1b434c919102?auto=format&fit=crop&w=900&h=900&q=85'
-  WHEN 'Buket Anniversary Rose Chenille' THEN 'https://images.unsplash.com/photo-1525310072745-f49212b5ac6d?auto=format&fit=crop&w=900&h=900&q=85'
-  WHEN 'Mini Bouquet Hemat' THEN 'https://images.unsplash.com/photo-1494337095615-b5f370aad75f?auto=format&fit=crop&w=900&h=900&q=85'
-  WHEN 'Buket Satu Tangkai' THEN 'https://images.unsplash.com/photo-1518895949257-7621c3c786d7?auto=format&fit=crop&w=900&h=900&q=85'
-  WHEN 'Buket Custom + Boneka & Kartu Ucapan' THEN 'https://images.unsplash.com/photo-1526045478516-99145907023c?auto=format&fit=crop&w=900&h=900&q=85'
-  WHEN 'Buket Artificial Pastel' THEN 'https://images.unsplash.com/photo-1487530811176-3780de880c2d?auto=format&fit=crop&w=900&h=900&q=85'
-  WHEN 'Buket Wisuda Artificial Premium' THEN 'https://images.unsplash.com/photo-1523438885200-e635ba2c371e?auto=format&fit=crop&w=900&h=900&q=85'
-  WHEN 'Artificial Daisy Garden' THEN 'https://images.unsplash.com/photo-1468327768560-75b778cbb551?auto=format&fit=crop&w=900&h=900&q=85'
-  WHEN 'Buket Mawar Artificial Premium' THEN 'https://images.unsplash.com/photo-1457089328109-e5d9bd499191?auto=format&fit=crop&w=900&h=900&q=85'
-  WHEN 'Fresh Flower Bouquet Pastel' THEN 'https://images.unsplash.com/photo-1494972308805-463bc619d34e?auto=format&fit=crop&w=900&h=900&q=85'
-  WHEN 'Fresh Rose Bouquet' THEN 'https://images.unsplash.com/photo-1519378058457-4c29a0a2efac?auto=format&fit=crop&w=900&h=900&q=85'
-  WHEN 'Fresh Daisy & Baby Breath' THEN 'https://images.unsplash.com/photo-1563241527-3004b7be0ffd?auto=format&fit=crop&w=900&h=900&q=85'
-  WHEN 'Fresh Sunflower Bouquet' THEN 'https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=900&h=900&q=85'
-  ELSE gambar_url
-END
-WHERE gambar_url IS NULL OR gambar_url = '';
-
-INSERT INTO produk
-(nama_produk, jenis_bunga, kategori, harga, deskripsi, gambar_url, foto_url, foto_kredit)
-SELECT
-  'Thumbelina Buket Bunga Warna Warni Jute Kado Ulang Tahun Wisuda',
-  'Bunga Artificial',
-  'Ulang Tahun/Wisuda',
-  89000,
-  '✨ Buket Bunga Warna Warni ✨ Buket bunga warna-warni dari bunga plastik yang tidak layu, dibungkus jute untuk tampilan alami dan elegan. Cocok sebagai kado ulang tahun atau wisuda. Ukuran 30 x 45 cm. Desain menarik untuk momen spesial; warna dan komposisi mengikuti ketersediaan.',
-  'https://images.unsplash.com/photo-1783345531785-fb5a1132a939?auto=format&fit=crop&w=960&q=84',
-  'https://images.unsplash.com/photo-1783345531785-fb5a1132a939?auto=format&fit=crop&w=960&q=84',
-  'Foto referensi oleh Boris Izmaylov / Unsplash; bukan foto aktual produk.'
-FROM DUAL
-WHERE NOT EXISTS (
-  SELECT 1 FROM produk
-  WHERE nama_produk = 'Thumbelina Buket Bunga Warna Warni Jute Kado Ulang Tahun Wisuda'
+SET aktif = 0
+WHERE nama_produk IN (
+  'Buket Wisuda Kawat Bulu',
+  'Buket Ulang Tahun Pastel',
+  'Buket Anniversary Rose Chenille',
+  'Mini Bouquet Hemat',
+  'Buket Satu Tangkai',
+  'Buket Custom + Boneka & Kartu Ucapan',
+  'Buket Artificial Pastel',
+  'Buket Wisuda Artificial Premium',
+  'Fresh Flower Bouquet Pastel',
+  'Fresh Rose Bouquet',
+  'Artificial Daisy Garden',
+  'Buket Mawar Artificial Premium',
+  'Fresh Daisy & Baby Breath',
+  'Fresh Sunflower Bouquet',
+  'Thumbelina Buket Bunga Warna Warni Jute Kado Ulang Tahun Wisuda'
 );
 
-UPDATE produk
-SET gambar_url = COALESCE(
-  NULLIF(gambar_url, ''),
-  NULLIF(foto_url, ''),
-  'https://images.unsplash.com/photo-1783345531785-fb5a1132a939?auto=format&fit=crop&w=960&q=84'
-)
-WHERE nama_produk = 'Thumbelina Buket Bunga Warna Warni Jute Kado Ulang Tahun Wisuda';
+UPDATE produk SET
+  jenis_bunga = 'Bunga Artificial', kategori = 'Bunga Artificial', harga = 150000,
+  deskripsi = 'Buket bunga artificial model Thumbelina ukuran besar estetik, awet dan cocok untuk hadiah wisuda maupun ulang tahun.',
+  gambar_url = '/images/artificial-thumbelina.jpg', foto_url = '/images/artificial-thumbelina.jpg', aktif = 1
+WHERE nama_produk = 'Thumbelina Bouquet (Artificial)';
+INSERT INTO produk (nama_produk, jenis_bunga, kategori, harga, deskripsi, gambar_url, foto_url, aktif)
+SELECT 'Thumbelina Bouquet (Artificial)', 'Bunga Artificial', 'Bunga Artificial', 150000,
+  'Buket bunga artificial model Thumbelina ukuran besar estetik, awet dan cocok untuk hadiah wisuda maupun ulang tahun.',
+  '/images/artificial-thumbelina.jpg', '/images/artificial-thumbelina.jpg', 1
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM produk WHERE nama_produk = 'Thumbelina Bouquet (Artificial)');
+
+UPDATE produk SET
+  jenis_bunga = 'Bunga Artificial', kategori = 'Bunga Artificial', harga = 100000,
+  deskripsi = 'Rangkaian buket bunga lily artificial elegan dengan wrapping premium, tahan lama dan tidak mudah layu.',
+  gambar_url = '/images/artificial-lily.jpg', foto_url = '/images/artificial-lily.jpg', aktif = 1
+WHERE nama_produk = 'Lily Bouquet (Artificial)';
+INSERT INTO produk (nama_produk, jenis_bunga, kategori, harga, deskripsi, gambar_url, foto_url, aktif)
+SELECT 'Lily Bouquet (Artificial)', 'Bunga Artificial', 'Bunga Artificial', 100000,
+  'Rangkaian buket bunga lily artificial elegan dengan wrapping premium, tahan lama dan tidak mudah layu.',
+  '/images/artificial-lily.jpg', '/images/artificial-lily.jpg', 1
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM produk WHERE nama_produk = 'Lily Bouquet (Artificial)');
+
+UPDATE produk SET
+  jenis_bunga = 'Bunga Artificial', kategori = 'Bunga Artificial', harga = 90000,
+  deskripsi = 'Buket bunga matahari artificial cerah penuh semangat, pilihan favorit untuk hadiah sidang dan wisuda.',
+  gambar_url = '/images/artificial-sunflower.jpg', foto_url = '/images/artificial-sunflower.jpg', aktif = 1
+WHERE nama_produk = 'Sunflower Bouquet (Artificial)';
+INSERT INTO produk (nama_produk, jenis_bunga, kategori, harga, deskripsi, gambar_url, foto_url, aktif)
+SELECT 'Sunflower Bouquet (Artificial)', 'Bunga Artificial', 'Bunga Artificial', 90000,
+  'Buket bunga matahari artificial cerah penuh semangat, pilihan favorit untuk hadiah sidang dan wisuda.',
+  '/images/artificial-sunflower.jpg', '/images/artificial-sunflower.jpg', 1
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM produk WHERE nama_produk = 'Sunflower Bouquet (Artificial)');
+
+UPDATE produk SET
+  jenis_bunga = 'Bunga Artificial', kategori = 'Bunga Artificial', harga = 85000,
+  deskripsi = 'Buket bunga krisan artificial lembut dengan perpaduan warna pastel yang manis untuk sahabat atau pasangan.',
+  gambar_url = '/images/artificial-krisan.jpg', foto_url = '/images/artificial-krisan.jpg', aktif = 1
+WHERE nama_produk = 'Krisan Bouquet (Artificial)';
+INSERT INTO produk (nama_produk, jenis_bunga, kategori, harga, deskripsi, gambar_url, foto_url, aktif)
+SELECT 'Krisan Bouquet (Artificial)', 'Bunga Artificial', 'Bunga Artificial', 85000,
+  'Buket bunga krisan artificial lembut dengan perpaduan warna pastel yang manis untuk sahabat atau pasangan.',
+  '/images/artificial-krisan.jpg', '/images/artificial-krisan.jpg', 1
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM produk WHERE nama_produk = 'Krisan Bouquet (Artificial)');
+
+UPDATE produk SET
+  jenis_bunga = 'Kawat Bulu', kategori = 'Kawat Bulu', harga = 70000,
+  deskripsi = 'Buket bunga lily handmade dari kawat bulu (chenille stem) bertekstur lembut, bisa disimpan selamanya sebagai pajangan.',
+  gambar_url = '/images/kawat-lily.jpg', foto_url = '/images/kawat-lily.jpg', aktif = 1
+WHERE nama_produk = 'Lily Kawat Bulu (Chenille Stem)';
+INSERT INTO produk (nama_produk, jenis_bunga, kategori, harga, deskripsi, gambar_url, foto_url, aktif)
+SELECT 'Lily Kawat Bulu (Chenille Stem)', 'Kawat Bulu', 'Kawat Bulu', 70000,
+  'Buket bunga lily handmade dari kawat bulu (chenille stem) bertekstur lembut, bisa disimpan selamanya sebagai pajangan.',
+  '/images/kawat-lily.jpg', '/images/kawat-lily.jpg', 1
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM produk WHERE nama_produk = 'Lily Kawat Bulu (Chenille Stem)');
+
+UPDATE produk SET
+  jenis_bunga = 'Kawat Bulu', kategori = 'Kawat Bulu', harga = 80000,
+  deskripsi = 'Buket sedang model Thumbelina dari kawat bulu handmade, praktis, lucu, dan ramah di kantong mahasiswa.',
+  gambar_url = '/images/kawat-thumbelina.jpg', foto_url = '/images/kawat-thumbelina.jpg', aktif = 1
+WHERE nama_produk = 'Thumbelina Kawat Bulu (Chenille Stem)';
+INSERT INTO produk (nama_produk, jenis_bunga, kategori, harga, deskripsi, gambar_url, foto_url, aktif)
+SELECT 'Thumbelina Kawat Bulu (Chenille Stem)', 'Kawat Bulu', 'Kawat Bulu', 80000,
+  'Buket sedang model Thumbelina dari kawat bulu handmade, praktis, lucu, dan ramah di kantong mahasiswa.',
+  '/images/kawat-thumbelina.jpg', '/images/kawat-thumbelina.jpg', 1
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM produk WHERE nama_produk = 'Thumbelina Kawat Bulu (Chenille Stem)');
+
+UPDATE produk SET
+  jenis_bunga = 'Kawat Bulu', kategori = 'Kawat Bulu', harga = 75000,
+  deskripsi = 'Buket bunga mawar handmade dari kawat bulu (chenille stem) lembut dengan wrapping premium, awet selamanya dan cocok untuk hadiah wisuda maupun ulang tahun.',
+  gambar_url = '/images/kawat-rose.jpg', foto_url = '/images/kawat-rose.jpg', aktif = 1
+WHERE nama_produk = 'Rose Kawat Bulu (Chenille Stem)';
+INSERT INTO produk (nama_produk, jenis_bunga, kategori, harga, deskripsi, gambar_url, foto_url, aktif)
+SELECT 'Rose Kawat Bulu (Chenille Stem)', 'Kawat Bulu', 'Kawat Bulu', 75000,
+  'Buket bunga mawar handmade dari kawat bulu (chenille stem) lembut dengan wrapping premium, awet selamanya dan cocok untuk hadiah wisuda maupun ulang tahun.',
+  '/images/kawat-rose.jpg', '/images/kawat-rose.jpg', 1
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM produk WHERE nama_produk = 'Rose Kawat Bulu (Chenille Stem)');
 
 INSERT IGNORE INTO kampus_wisuda (kampus_id, nama_kampus, tanggal_wisuda, keterangan_promo, latitude, longitude) VALUES
 (1, 'Universitas Bangka Belitung (UBB)', '2027-03-20', 'Pantau pengumuman resmi; buka pre-order 2-3 minggu sebelum wisuda.', -2.07150000, 106.08780000),
